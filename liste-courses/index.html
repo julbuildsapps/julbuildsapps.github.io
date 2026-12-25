@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Liste de courses</title>
+<style>
+  body{margin:0;background:#fff8f2;color:#43322b;font:18px/1.45 system-ui,sans-serif}
+  main{max-width:460px;margin:auto;padding:32px 20px}
+  h1{font-size:26px;margin:0 0 4px}
+  ul{list-style:none;margin:20px 0;padding:8px 18px;background:#fff;border:1px solid #efddd1;border-radius:20px}
+  li{padding:10px 0;border-bottom:1px solid #efddd1}
+  li:last-child{border:0}
+  .ok{color:#806a60;text-decoration:line-through}
+  a.b{display:block;text-align:center;background:#b4573a;color:#fff;text-decoration:none;font-weight:700;padding:15px;border-radius:30px;margin:12px 0}
+  p{color:#806a60}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="t"></h1>
+  <div id="d"></div>
+  <ul id="l" hidden></ul>
+  <a class="b" id="o" hidden></a>
+  <p id="n"></p>
+</main>
+<script>
+// La liste est dans l'adresse, après le « # » : elle n'est jamais envoyée au serveur.
+const T={
+  fr:['Liste de courses','Ouvrir dans l’app','Cette liste est affichée depuis le lien reçu. Elle n’est enregistrée nulle part en ligne.','Ce lien ne contient pas de liste lisible.'],
+  en:['Shopping list','Open in the app','This list is shown from the link you received. It is not stored online.','This link has no readable list.'],
+  de:['Einkaufsliste','In der App öffnen','Diese Liste steckt im erhaltenen Link. Sie wird nirgends online gespeichert.','Dieser Link enthält keine lesbare Liste.'],
+  es:['Lista de la compra','Abrir en la app','Esta lista se muestra desde el enlace recibido. No se guarda en Internet.','Este enlace no contiene una lista legible.'],
+  it:['Lista della spesa','Apri nell’app','Questa lista viene letta dal link ricevuto. Non è salvata online.','Questo link non contiene una lista leggibile.']};
+const lang=(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>T[x])||'en',t=T[lang],$=i=>document.getElementById(i);
+document.documentElement.lang=lang;document.title=$('t').textContent=t[0];
+(async()=>{
+  const h=location.hash.slice(1);
+  try{
+    if(h[0]!=='1')throw 0;
+    const b=Uint8Array.from(atob(h.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const s=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
+    const r=s.split('\n'),[jour,nom]=r[1].split('\t'),[y,m,d]=jour.split('-');if(nom)document.title=$('t').textContent=nom;
+    $('d').textContent=[d.padStart(2,'0'),m.padStart(2,'0'),y].join('/');
+    for(const x of r.slice(4)){const e=document.createElement('li');e.textContent=x.slice(5);if(x[0]==='+')e.className='ok';$('l').append(e)}
+    $('l').hidden=$('o').hidden=false;$('o').textContent=t[1];$('o').href='listecourses://liste#'+h;$('n').textContent=t[2];
+  }catch(e){$('n').textContent=t[3]}
+})();
+</script>
+</body>
+</html>
