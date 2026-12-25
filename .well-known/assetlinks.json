@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.julcaptures.liste_courses",
+      "sha256_cert_fingerprints": [
+        "9A:3C:C4:1B:6D:2D:E9:AB:87:15:96:79:EE:BA:96:C5:61:DB:96:00:62:D3:13:CB:73:80:88:A0:A1:42:FB:49"
+      ]
+    }
+  }
+]
